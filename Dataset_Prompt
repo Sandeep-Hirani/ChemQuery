@@ -1,0 +1,130 @@
+Sample Format:
+{
+  "instruction": "I want you to act as a SQL terminal in front of an example database. You need only to return the SQL command to me. Below is an instruction that describes a task. Write a response that appropriately completes the request.
+## Instruction:
+[Database description]
+",
+  "input": "### Input:
+[Natural language question]
+### Response:",
+  "output": "[Corresponding SQL query]"
+}
+Sample Data Point:
+{
+  "instruction": "CREATE TABLE Chem_Chemical (\n    id INT PRIMARY KEY IDENTITY(1,1),\n    created DATETIME2(6) NOT NULL,\n    updated DATETIME2(6),\n    cas VARCHAR(20),\n    is_gas TINYINT DEFAULT 0,\n    name NVARCHAR(500) NOT NULL,\n    synonyms NTEXT,\n    is_reviewed BIT NOT NULL,\n    reviewed_at DATETIME2(6),\n    reviewed_by_id INT,\n    is_sigma_import BIT DEFAULT 0 NOT NULL,\n    sigma_suffix NVARCHAR(500),\n    is_true_chemical BIT DEFAULT 1 NOT NULL,\n    IsActive BIT DEFAULT 1 NOT NULL\n);\n\nCREATE TABLE Chem_Hazard (\n    id INT PRIMARY KEY IDENTITY(1,1),\n    biohazard TINYINT DEFAULT 0 NOT NULL,\n    carcinogen TINYINT DEFAULT 0 NOT NULL,\n    corrosive TINYINT DEFAULT 0 NOT NULL,\n    dhs TINYINT DEFAULT 0 NOT NULL,\n    p_listed TINYINT DEFAULT 0 NOT NULL,\n    u_listed TINYINT DEFAULT 0 NOT NULL,\n    explosive TINYINT DEFAULT 0 NOT NULL,\n    flammable TINYINT DEFAULT 0 NOT NULL,\n    hazardous TINYINT DEFAULT 0 NOT NULL,\n    nfpa_flammability TINYINT DEFAULT 0 NOT NULL,\n    nfpa_health TINYINT DEFAULT 0 NOT NULL,\n    nfpa_reactivity TINYINT DEFAULT 0 NOT NULL,\n    nfpa_sp_ox TINYINT DEFAULT 0 NOT NULL,\n    nfpa_sp_w TINYINT DEFAULT 0 NOT NULL,\n    radioactive TINYINT DEFAULT 0 NOT NULL,\n    chemical_id INT NOT NULL,\n    reproductive_hazard BIT DEFAULT 0,\n    tetratogen BIT DEFAULT 0,\n    pesticide BIT DEFAULT 0,\n    herbicide BIT DEFAULT 0,\n    fungicide BIT DEFAULT 0,\n    oxidizer BIT,\n    toxic BIT,\n    irritant BIT,\n    health_hazard BIT,\n    compressed_gas BIT,\n    environmentally_damaging BIT,\n    mutagen BIT DEFAULT 0 NOT NULL,\n    signal_word NVARCHAR(255),\n    nfpa_sp_sa TINYINT DEFAULT 0 NOT NULL,\n    peroxide_former BIT,\n    FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id)\n);",
+  "input": "List the names of chemicals that are flagged as both flammable and corrosive.",
+  "output": "SELECT DISTINCT c.name\nFROM Chem_Chemical c\nJOIN Chem_Hazard h ON c.id = h.chemical_id\nWHERE h.flammable = 1 AND h.corrosive = 1;"
+}
+The database contains four tables: Chem_Chemical, Chem_Hazard, Chem_Substance, Chem_Item.
+Chem_Chemical and Chem_Hazard has one to one relation, chem_chemical and Chem_Substance has one to many relation, Chem_Substance and Chem_Item has many to one relation, chem_item and Lard_RoomAuth has many to one relation, Lard_RoomAuth and room_inventory has one to one relation, room_inventory and building has many to one relation
+
+CREATE TABLE Chem_Chemical (
+	id int IDENTITY(1,1) NOT NULL,
+	created datetime2(6) NOT NULL,
+	updated datetime2(6) NULL,
+	cas varchar(20) NULL,
+	is_gas tinyint DEFAULT 0 NULL,
+	name nvarchar(500) NOT NULL,
+	synonyms ntext NULL,
+	is_reviewed bit NOT NULL,
+	reviewed_at datetime2(6) NULL,
+	reviewed_by_id int NULL,
+	is_sigma_import bit DEFAULT 0 NOT NULL,
+	sigma_suffix nvarchar(500) NULL,
+	is_true_chemical bit DEFAULT 1 NOT NULL,
+	IsActive bit DEFAULT 1 NOT NULL,
+	CONSTRAINT PK_Chem_Chemical PRIMARY KEY (id)
+);
+
+CREATE TABLE Chem_Hazard (
+	id int IDENTITY(1,1) NOT NULL,	
+	biohazard tinyint DEFAULT 0 NOT NULL,
+	carcinogen tinyint DEFAULT 0 NOT NULL,
+	corrosive tinyint DEFAULT 0 NOT NULL,
+	dhs tinyint DEFAULT 0 NOT NULL,
+	p_listed tinyint DEFAULT 0 NOT NULL,
+	u_listed tinyint DEFAULT 0 NOT NULL,
+	explosive tinyint DEFAULT 0 NOT NULL,
+	flammable tinyint DEFAULT 0 NOT NULL,
+	hazardous tinyint DEFAULT 0 NOT NULL,
+	nfpa_flammability tinyint DEFAULT 0 NOT NULL,
+	nfpa_health tinyint DEFAULT 0 NOT NULL,
+	nfpa_reactivity tinyint DEFAULT 0 NOT NULL,
+	nfpa_sp_ox tinyint DEFAULT 0 NOT NULL,
+	nfpa_sp_w tinyint DEFAULT 0 NOT NULL,
+	radioactive tinyint DEFAULT 0 NOT NULL,
+	chemical_id int NOT NULL,
+	reproductive_hazard bit DEFAULT 0 NULL,
+	tetratogen bit DEFAULT 0 NULL,
+	pesticide bit DEFAULT 0 NULL,
+	herbicide bit DEFAULT 0 NULL,
+	fungicide bit DEFAULT 0 NULL,
+	oxidizer bit NULL,
+	toxic bit NULL,
+	irritant bit NULL,
+	health_hazard bit NULL,
+	compressed_gas bit NULL,
+	environmentally_damaging bit NULL,
+	mutagen bit DEFAULT 0 NOT NULL,
+	signal_word nvarchar(255),
+	nfpa_sp_sa tinyint DEFAULT 0 NOT NULL,
+	peroxide_former bit NULL,
+	CONSTRAINT PK_Chem_Hazard PRIMARY KEY (id),
+	CONSTRAINT FK_Chem_Hazard_Chem_Chemical FOREIGN KEY (chemical_id) REFERENCES DBEH01P.dbo.Chem_Chemical(id)
+);
+
+CREATE TABLE Chem_Substance (
+	id int IDENTITY(1,1) NOT NULL,
+	chemical_id int NOT NULL,
+	item_id int NOT NULL,
+	CONSTRAINT PK_Chem_Substance PRIMARY KEY (id),
+	CONSTRAINT FK_Chem_Substance_Chem_Chemical FOREIGN KEY (chemical_id) REFERENCES DBEH01P.dbo.Chem_Chemical(id),
+	CONSTRAINT FK_Chem_Substance_Chem_Item FOREIGN KEY (item_id) REFERENCES DBEH01P.dbo.Chem_Item(id) ON DELETE CASCADE
+);
+
+CREATE TABLE Chem_Item (
+	id int IDENTITY(1,1) NOT NULL,
+	created datetime2(6) NOT NULL,
+	updated datetime2(6) NOT NULL,
+	manufacturer varchar(150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	quantity int NOT NULL,
+	container_size decimal(30,19) NOT NULL,
+	container_type varchar(50) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	storage varchar(150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	state varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	unit varchar(3) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	inventory_id int NOT NULL,
+	unit_id int NOT NULL,
+	IsActive bit NULL,
+	CONSTRAINT PK_Chem_Item PRIMARY KEY (id),
+	CONSTRAINT FK_Chem_Item_Chem_Unit FOREIGN KEY (unit_id) REFERENCES DBEH01P.dbo.Chem_Unit(id),
+	CONSTRAINT FK_Chem_Item_Lard_RoomAuth FOREIGN KEY (inventory_id) REFERENCES DBEH01P.dbo.Lard_RoomAuth(RoomAuthId)
+);
+
+
+CREATE TABLE Lard_RoomAuth (
+	RoomAuthId int IDENTITY(1,1) NOT NULL,
+	RmId int NOT NULL,
+	CONSTRAINT pk_lard_roomauth PRIMARY KEY (RoomAuthId),
+	CONSTRAINT fk_lard_roomauth_room_inventory FOREIGN KEY (RmId) REFERENCES DBEH02T.dbo.Room_Inventory(RMID)
+);
+
+CREATE TABLE Room_Inventory (
+	RMID int IDENTITY(1,1) NOT NULL,
+	Roomno nvarchar(25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	BldgID int NULL,
+	CONSTRAINT PK_Room_Inventory PRIMARY KEY (RMID),
+	CONSTRAINT fk_room_inventory_building FOREIGN KEY (BldgID) REFERENCES DBEH02T.dbo.Building(BldgID),
+);
+
+CREATE TABLE Building (
+	BldgID int IDENTITY(1,1) NOT NULL,
+	OfficialBldgName nvarchar(250) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+	CONSTRAINT PK_Building PRIMARY KEY (BldgID),
+);
+
+Please generate 100 samples in JSON file based on the provided database schema and example. For each sample, ensure that:
+Instruction: include only the necessary table definitions in the instruction based on the SQL query in the output
+Input: Contains a natural language question about the data.
+Output: Provides the corresponding SQL query that answers the question. 
+The questions should cover topics such as data analysis, aggregation, address searches, customer searches, contact searches, and reporting.

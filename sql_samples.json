@@ -1,0 +1,677 @@
+[
+ {
+ "context": "CREATE TABLE Chem_Chemical (id int, name nvarchar(500), is_gas tinyint, is_true_chemical bit); CREATE TABLE Chem_Hazard (chemical_id int, toxic bit, corrosive tinyint, flammable tinyint);",
+ "question": "List all toxic chemicals that are also corrosive.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.toxic = 1 AND h.corrosive = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), state varchar(10), inventory_id int); CREATE TABLE Lard_RoomAuth (RoomAuthId int, RmId int); CREATE TABLE Room_Inventory (RMID int, Roomno nvarchar(25));",
+ "question": "Find the total quantity of chemicals stored in each room.",
+ "answer": "SELECT r.Roomno, SUM(i.quantity) as TotalChemicalQuantity FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID GROUP BY r.Roomno;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical (id int, name nvarchar(500), cas varchar(20)); CREATE TABLE Chem_Hazard (chemical_id int, carcinogen tinyint, health_hazard bit);",
+ "question": "Retrieve all carcinogenic chemicals with their CAS numbers.",
+ "answer": "SELECT c.name, c.cas FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.carcinogen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), manufacturer varchar(150), created datetime2(6)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "List the most recently added chemicals by manufacturer.",
+ "answer": "SELECT DISTINCT c.name, i.manufacturer, i.created FROM Chem_Item i JOIN Chem_Substance s ON i.id = s.item_id JOIN Chem_Chemical c ON s.chemical_id = c.id ORDER BY i.created DESC LIMIT 10;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, state varchar(10), container_type varchar(50)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Count the number of chemical items in different states.",
+ "answer": "SELECT state, COUNT(*) as ItemCount FROM Chem_Item GROUP BY state;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, flammable tinyint, corrosive tinyint, explosive tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Find chemicals that are simultaneously flammable, corrosive, and explosive.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.flammable = 1 AND h.corrosive = 1 AND h.explosive = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), unit varchar(3), container_type varchar(50)); CREATE TABLE Chem_Chemical (id int, name nvarchar(500)); CREATE TABLE Chem_Substance (chemical_id int, item_id int);",
+ "question": "List the total volume of chemicals by container type.",
+ "answer": "SELECT container_type, SUM(quantity * container_size) as TotalVolume, unit FROM Chem_Item GROUP BY container_type, unit;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, biohazard tinyint, radioactive tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Identify chemicals that are both biohazardous and radioactive.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.biohazard = 1 AND h.radioactive = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, created datetime2(6), IsActive bit); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Find inactive chemical items added in the last 30 days.",
+ "answer": "SELECT c.name, i.created FROM Chem_Item i JOIN Chem_Substance s ON i.id = s.item_id JOIN Chem_Chemical c ON s.chemical_id = c.id WHERE i.IsActive = 0 AND i.created >= DATEADD(day, -30, GETDATE());"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, storage varchar(150)); CREATE TABLE Lard_RoomAuth (RoomAuthId int, RmId int); CREATE TABLE Room_Inventory (RMID int, Roomno nvarchar(25), BldgID int); CREATE TABLE Building (BldgID int, OfficialBldgName nvarchar(250));",
+ "question": "List the total chemical quantity by building.",
+ "answer": "SELECT b.OfficialBldgName, SUM(i.quantity) as TotalQuantity FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID JOIN Building b ON r.BldgID = b.BldgID GROUP BY b.OfficialBldgName;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, p_listed tinyint, u_listed tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Find chemicals that are both P-listed and U-listed.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.p_listed = 1 AND h.u_listed = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), container_type varchar(50)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Rank container types by their total chemical volume.",
+ "answer": "SELECT container_type, SUM(quantity * container_size) as TotalVolume FROM Chem_Item GROUP BY container_type ORDER BY TotalVolume DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, health_hazard bit, toxic bit, carcinogen tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500), is_reviewed bit);",
+ "question": "List reviewed chemicals with multiple health risk indicators.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE c.is_reviewed = 1 AND (h.health_hazard = 1 OR h.toxic = 1 OR h.carcinogen = 1);"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, created datetime2(6), manufacturer varchar(150)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Find top 5 manufacturers with the most chemical items.",
+ "answer": "SELECT TOP 5 i.manufacturer, COUNT(*) as ItemCount FROM Chem_Item i JOIN Chem_Substance s ON i.id = s.item_id GROUP BY i.manufacturer ORDER BY ItemCount DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, nfpa_health tinyint, nfpa_flammability tinyint, nfpa_reactivity tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Identify chemicals with high NFPA health, flammability, or reactivity ratings.",
+ "answer": "SELECT c.name, h.nfpa_health, h.nfpa_flammability, h.nfpa_reactivity FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_health > 2 OR h.nfpa_flammability > 2 OR h.nfpa_reactivity > 2;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, state varchar(10), container_type varchar(50)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Analyze chemical distribution by state and container type.",
+ "answer": "SELECT state, container_type, SUM(quantity) as TotalQuantity FROM Chem_Item GROUP BY state, container_type ORDER BY TotalQuantity DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, reproductive_hazard bit, tetratogen bit, mutagen bit); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "List chemicals with reproductive or genetic risk.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.reproductive_hazard = 1 OR h.tetratogen = 1 OR h.mutagen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, created datetime2(6), manufacturer varchar(150)); CREATE TABLE Room_Inventory (RMID int, Roomno nvarchar(25)); CREATE TABLE Lard_RoomAuth (RoomAuthId int, RmId int);",
+ "question": "Find the oldest chemical items in each room.",
+ "answer": "WITH RankedItems AS ( SELECT i.*, r.Roomno, ROW_NUMBER() OVER (PARTITION BY r.Roomno ORDER BY i.created ASC) as RowNum FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID ) SELECT Roomno, manufacturer, created, quantity FROM RankedItems WHERE RowNum = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, pesticide bit, herbicide bit, fungicide bit); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Count chemicals used in agricultural treatments.",
+ "answer": "SELECT SUM(CASE WHEN h.pesticide = 1 THEN 1 ELSE 0 END) as PesticideCount, SUM(CASE WHEN h.herbicide = 1 THEN 1 ELSE 0 END) as HerbicideCount, SUM(CASE WHEN h.fungicide = 1 THEN 1 ELSE 0 END) as FungicideCount FROM Chem_Hazard h;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), state varchar(10)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Compare chemical volumes across different physical states.",
+ "answer": "SELECT state, SUM(quantity * container_size) as TotalVolume, AVG(quantity * container_size) as AverageVolume, COUNT(*) as ItemCount FROM Chem_Item GROUP BY state;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical (id int, name nvarchar(500), created datetime2(6)); CREATE TABLE Chem_Hazard (chemical_id int, health_hazard bit);",
+ "question": "Find the number of health hazard chemicals added in the last quarter.",
+ "answer": "SELECT COUNT(*) as HazardChemicalsAdded FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.health_hazard = 1 AND c.created >= DATEADD(quarter, -1, GETDATE());"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_type varchar(50), manufacturer varchar(150)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "List manufacturers with more than 50 chemical items.",
+ "answer": "SELECT manufacturer, COUNT(*) as ItemCount FROM Chem_Item i JOIN Chem_Substance s ON i.id = s.item_id GROUP BY manufacturer HAVING COUNT(*) > 50 ORDER BY ItemCount DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, nfpa_health tinyint, nfpa_flammability tinyint, nfpa_reactivity tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Find chemicals with extreme NFPA ratings (health, flammability, or reactivity above 3).",
+ "answer": "SELECT c.name, h.nfpa_health, h.nfpa_flammability, h.nfpa_reactivity FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_health > 3 OR h.nfpa_flammability > 3 OR h.nfpa_reactivity > 3;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), created datetime2(6)); CREATE TABLE Room_Inventory (RMID int, Roomno nvarchar(25)); CREATE TABLE Lard_RoomAuth (RoomAuthId int, RmId int);",
+ "question": "Identify rooms with chemical items added in the last month.",
+ "answer": "SELECT DISTINCT r.Roomno FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID WHERE i.created >= DATEADD(month, -1, GETDATE());"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, explosive bit, flammable tinyint, corrosive tinyint); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "List potentially dangerous chemicals with multiple hazard indicators.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.explosive = 1 OR (h.flammable = 1 AND h.corrosive = 1);"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_type varchar(50), state varchar(10)); CREATE TABLE Chem_Substance (item_id int, chemical_id int); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Analyze chemical distribution by container type and physical state.",
+ "answer": "SELECT container_type, state, SUM(quantity) as TotalQuantity, COUNT(*) as ItemCount FROM Chem_Item GROUP BY container_type, state ORDER BY TotalQuantity DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, toxic bit, carcinogen tinyint, health_hazard bit); CREATE TABLE Chem_Chemical (id int, name nvarchar(500), is_reviewed bit);",
+ "question": "Find reviewed chemicals with multiple health risk indicators.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE c.is_reviewed = 1 AND (h.toxic = 1 OR h.carcinogen = 1 OR h.health_hazard = 1);"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, container_size decimal(30,19), manufacturer varchar(150)); CREATE TABLE Building (BldgID int, OfficialBldgName nvarchar(250)); CREATE TABLE Room_Inventory (RMID int, BldgID int);",
+ "question": "Calculate total chemical volume by building.",
+ "answer": "SELECT b.OfficialBldgName, SUM(i.quantity * i.container_size) as TotalVolume FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID JOIN Building b ON r.BldgID = b.BldgID GROUP BY b.OfficialBldgName ORDER BY TotalVolume DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, reproductive_hazard bit, tetratogen bit, mutagen bit); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Count chemicals with genetic or reproductive risks.",
+ "answer": "SELECT COUNT(CASE WHEN reproductive_hazard = 1 THEN 1 END) as ReproductiveHazards, COUNT(CASE WHEN tetratogen = 1 THEN 1 END) as Tetrogens, COUNT(CASE WHEN mutagen = 1 THEN 1 END) as Mutagens FROM Chem_Hazard;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item (id int, quantity int, created datetime2(6), storage varchar(150)); CREATE TABLE Room_Inventory (RMID int, Roomno nvarchar(25)); CREATE TABLE Lard_RoomAuth (RoomAuthId int, RmId int);",
+ "question": "Find rooms with the oldest chemical storage.",
+ "answer": "WITH OldestItems AS ( SELECT r.Roomno, MIN(i.created) as OldestItemDate, COUNT(*) as ItemCount FROM Chem_Item i JOIN Lard_RoomAuth ra ON i.inventory_id = ra.RoomAuthId JOIN Room_Inventory r ON ra.RmId = r.RMID GROUP BY r.Roomno ) SELECT Roomno, OldestItemDate, ItemCount FROM OldestItems ORDER BY OldestItemDate ASC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard (chemical_id int, explosive bit, flammable tinyint, corrosive tinyint, oxidizer bit); CREATE TABLE Chem_Chemical (id int, name nvarchar(500));",
+ "question": "Identify chemicals with multiple extreme hazard indicators.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE (h.explosive = 1 AND h.flammable = 1) OR (h.corrosive = 1 AND h.oxidizer = 1);"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), carcinogen TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL, item_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), inventory_id INT NOT NULL ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), Roomno NVARCHAR(25), BldgID INT ); CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) );",
+ "question": "List the names of chemicals that are marked as carcinogens and the buildings where they are stored.",
+ "answer": "SELECT DISTINCT c.name, b.OfficialBldgName FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID JOIN Building b ON ri.BldgID = b.BldgID WHERE h.carcinogen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), quantity INT NOT NULL, unit VARCHAR(3), inventory_id INT NOT NULL ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL, item_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), Roomno NVARCHAR(25) );",
+ "question": "Find the total quantity of 'Acetone' items in room number '101'.",
+ "answer": "SELECT SUM(i.quantity) AS total_quantity FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID WHERE c.name = 'Acetone' AND ri.Roomno = '101';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) ); CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), flammable TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) );",
+ "question": "Retrieve the CAS numbers of all flammable chemicals.",
+ "answer": "SELECT c.cas FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.flammable = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), container_size DECIMAL(30,19), unit VARCHAR(3) );",
+ "question": "What is the average container size of all items manufactured by 'Sigma-Aldrich'?",
+ "answer": "SELECT AVG(i.container_size) AS average_container_size FROM Chem_Item i WHERE i.manufacturer = 'Sigma-Aldrich';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), mutagen BIT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List the names of chemicals that are marked as mutagens.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.mutagen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), item_id INT NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the names of chemicals that are in a liquid state.",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.state = 'liquid';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), item_id INT NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Which chemicals have items with a container size greater than 1 liter?",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.container_size > 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) );",
+ "question": "Get the chemical IDs and CAS numbers of all chemicals.",
+ "answer": "SELECT id, cas FROM Chem_Chemical;"
+ },
+ {
+ "context": "CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), BldgID INT, FOREIGN KEY (BldgID) REFERENCES Building(BldgID) );",
+ "question": "List all room IDs and their corresponding building names.",
+ "answer": "SELECT ri.RMID, b.OfficialBldgName FROM Room_Inventory ri JOIN Building b ON ri.BldgID = b.BldgID;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_flammability TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find chemicals with an NFPA flammability rating of 3 or higher.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_flammability >= 3;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "How many different manufacturers are there in the Chem_Item table?",
+ "answer": "SELECT COUNT(DISTINCT manufacturer) AS manufacturer_count FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL, cas VARCHAR(20) );",
+ "question": "Find all chemicals whose names start with 'Hydro'.",
+ "answer": "SELECT name, cas FROM Chem_Chemical WHERE name LIKE 'Hydro%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), unit VARCHAR(3) );",
+ "question": "List all distinct units used in Chem_Item.",
+ "answer": "SELECT DISTINCT unit FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_gas TINYINT DEFAULT 0 NULL );",
+ "question": "Count the number of chemicals that are gases.",
+ "answer": "SELECT COUNT(*) AS gas_chemical_count FROM Chem_Chemical WHERE is_gas = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), synonyms NTEXT );",
+ "question": "Retrieve chemicals that have 'benzene' in their synonyms.",
+ "answer": "SELECT id, synonyms FROM Chem_Chemical WHERE synonyms LIKE '%benzene%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), oxidizer BIT, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the names of chemicals that are oxidizers.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.oxidizer = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), storage VARCHAR(150) );",
+ "question": "Which storage types are used in the Chem_Item table?",
+ "answer": "SELECT DISTINCT storage FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), created DATETIME2(6) NOT NULL );",
+ "question": "Find chemicals added to the database after January 1, 2020.",
+ "answer": "SELECT id FROM Chem_Chemical WHERE created > '2020-01-01';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), quantity INT NOT NULL );",
+ "question": "Calculate the total quantity of all items.",
+ "answer": "SELECT SUM(quantity) AS total_quantity FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_health TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List chemicals with an NFPA health hazard rating of 2.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_health = 2;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), carcinogen TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL, item_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), inventory_id INT NOT NULL ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), Roomno NVARCHAR(25), BldgID INT ); CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) );",
+ "question": "List the names of chemicals that are marked as carcinogens and the buildings where they are stored.",
+ "answer": "SELECT DISTINCT c.name, b.OfficialBldgName FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID JOIN Building b ON ri.BldgID = b.BldgID WHERE h.carcinogen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), quantity INT NOT NULL, unit VARCHAR(3), inventory_id INT NOT NULL ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL, item_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), Roomno NVARCHAR(25) );",
+ "question": "Find the total quantity of 'Acetone' items in room number '101'.",
+ "answer": "SELECT SUM(i.quantity) AS total_quantity FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID WHERE c.name = 'Acetone' AND ri.Roomno = '101';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) ); CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), flammable TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) );",
+ "question": "Retrieve the CAS numbers of all flammable chemicals.",
+ "answer": "SELECT c.cas FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.flammable = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150), container_size DECIMAL(30,19), unit VARCHAR(3) );",
+ "question": "What is the average container size of all items manufactured by 'Sigma-Aldrich'?",
+ "answer": "SELECT AVG(i.container_size) AS average_container_size FROM Chem_Item i WHERE i.manufacturer = 'Sigma-Aldrich';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), mutagen BIT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List the names of chemicals that are marked as mutagens.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.mutagen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), item_id INT NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the names of chemicals that are in a liquid state.",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.state = 'liquid';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19) ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), item_id INT NOT NULL, chemical_id INT NOT NULL, FOREIGN KEY (chemical_id) REFERENCES Chem_Chemical(id) ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Which chemicals have items with a container size greater than 1 liter?",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.container_size > 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) );",
+ "question": "Get the chemical IDs and CAS numbers of all chemicals.",
+ "answer": "SELECT id, cas FROM Chem_Chemical;"
+ },
+ {
+ "context": "CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), BldgID INT, FOREIGN KEY (BldgID) REFERENCES Building(BldgID) );",
+ "question": "List all room IDs and their corresponding building names.",
+ "answer": "SELECT ri.RMID, b.OfficialBldgName FROM Room_Inventory ri JOIN Building b ON ri.BldgID = b.BldgID;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_flammability TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find chemicals with an NFPA flammability rating of 3 or higher.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_flammability >= 3;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "How many different manufacturers are there in the Chem_Item table?",
+ "answer": "SELECT COUNT(DISTINCT manufacturer) AS manufacturer_count FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL, cas VARCHAR(20) );",
+ "question": "Find all chemicals whose names start with 'Hydro'.",
+ "answer": "SELECT name, cas FROM Chem_Chemical WHERE name LIKE 'Hydro%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), unit VARCHAR(3) );",
+ "question": "List all distinct units used in Chem_Item.",
+ "answer": "SELECT DISTINCT unit FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_gas TINYINT DEFAULT 0 NULL );",
+ "question": "Count the number of chemicals that are gases.",
+ "answer": "SELECT COUNT(*) AS gas_chemical_count FROM Chem_Chemical WHERE is_gas = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), synonyms NTEXT );",
+ "question": "Retrieve chemicals that have 'benzene' in their synonyms.",
+ "answer": "SELECT id, synonyms FROM Chem_Chemical WHERE synonyms LIKE '%benzene%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), oxidizer BIT, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the names of chemicals that are oxidizers.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.oxidizer = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), storage VARCHAR(150) );",
+ "question": "Which storage types are used in the Chem_Item table?",
+ "answer": "SELECT DISTINCT storage FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), created DATETIME2(6) NOT NULL );",
+ "question": "Find chemicals added to the database after January 1, 2020.",
+ "answer": "SELECT id FROM Chem_Chemical WHERE created > '2020-01-01';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), quantity INT NOT NULL );",
+ "question": "Calculate the total quantity of all items.",
+ "answer": "SELECT SUM(quantity) AS total_quantity FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_health TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List chemicals with an NFPA health hazard rating of 2.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_health = 2;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_reviewed BIT NOT NULL, reviewed_at DATETIME2(6) );",
+ "question": "Retrieve all chemicals that have been reviewed after June 1, 2021.",
+ "answer": "SELECT id FROM Chem_Chemical WHERE is_reviewed = 1 AND reviewed_at > '2021-06-01';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), radioactive TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the names of radioactive chemicals.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.radioactive = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_type VARCHAR(50) );",
+ "question": "List all unique container types used in items.",
+ "answer": "SELECT DISTINCT container_type FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_active BIT DEFAULT 1 NOT NULL );",
+ "question": "How many chemicals are currently active?",
+ "answer": "SELECT COUNT(*) AS active_chemicals FROM Chem_Chemical WHERE is_active = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) );",
+ "question": "Count the number of items in solid state.",
+ "answer": "SELECT COUNT(*) AS solid_items FROM Chem_Item WHERE state = 'solid';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), explosive TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Which chemicals are classified as explosives?",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.explosive = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), updated DATETIME2(6) NOT NULL );",
+ "question": "Find items that were updated in the last 30 days.",
+ "answer": "SELECT id FROM Chem_Item WHERE updated >= DATEADD(day, -30, GETDATE());"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), sigma_suffix NVARCHAR(500) );",
+ "question": "Retrieve chemicals that have a Sigma suffix.",
+ "answer": "SELECT id, sigma_suffix FROM Chem_Chemical WHERE sigma_suffix IS NOT NULL;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), health_hazard BIT, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List the names of chemicals that are health hazards.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.health_hazard = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), unit VARCHAR(3) );",
+ "question": "Count how many items use 'ml' as the unit.",
+ "answer": "SELECT COUNT(*) AS ml_items FROM Chem_Item WHERE unit = 'ml';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_sigma_import BIT DEFAULT 0 NOT NULL );",
+ "question": "How many chemicals are imported from Sigma?",
+ "answer": "SELECT COUNT(*) AS sigma_imports FROM Chem_Chemical WHERE is_sigma_import = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), p_listed TINYINT DEFAULT 0 NOT NULL, u_listed TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Find chemicals that are either P-listed or U-listed hazardous wastes.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE p_listed = 1 OR u_listed = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19), unit VARCHAR(3) );",
+ "question": "What is the maximum container size for items measured in grams?",
+ "answer": "SELECT MAX(container_size) AS max_container_size FROM Chem_Item WHERE unit = 'g';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_true_chemical BIT DEFAULT 1 NOT NULL );",
+ "question": "List all chemicals that are not true chemicals.",
+ "answer": "SELECT id FROM Chem_Chemical WHERE is_true_chemical = 0;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), reproductive_hazard BIT DEFAULT 0, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Which chemicals are reproductive hazards?",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.reproductive_hazard = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) );",
+ "question": "Get a count of items for each state (solid, liquid, gas).",
+ "answer": "SELECT state, COUNT(*) AS item_count FROM Chem_Item GROUP BY state;"
+ },
+ {
+ "context": "CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), BldgID INT, FOREIGN KEY (BldgID) REFERENCES Building(BldgID) ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL, FOREIGN KEY (RmId) REFERENCES Room_Inventory(RMID) ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), inventory_id INT NOT NULL );",
+ "question": "Find the number of items stored in each building.",
+ "answer": "SELECT b.OfficialBldgName, COUNT(i.id) AS item_count FROM Chem_Item i JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID JOIN Building b ON ri.BldgID = b.BldgID GROUP BY b.OfficialBldgName;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_reactivity TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL ); CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "List chemicals with an NFPA reactivity rating of 4.",
+ "answer": "SELECT c.name FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.nfpa_reactivity = 4;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "Which manufacturer has the highest number of items?",
+ "answer": "SELECT TOP 1 manufacturer, COUNT(*) AS item_count FROM Chem_Item GROUP BY manufacturer ORDER BY item_count DESC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), IsActive BIT );",
+ "question": "Find names of chemicals associated with inactive items.",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.IsActive = 0;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) ); CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), biohazard TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Retrieve CAS numbers of chemicals that are biohazards.",
+ "answer": "SELECT c.cas FROM Chem_Chemical c JOIN Chem_Hazard h ON c.id = h.chemical_id WHERE h.biohazard = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19) );",
+ "question": "Calculate the average container size of all items.",
+ "answer": "SELECT AVG(container_size) AS avg_container_size FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), dhs TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Find chemicals that are regulated by the Department of Homeland Security.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE dhs = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), IsActive BIT DEFAULT 1 NOT NULL );",
+ "question": "How many chemicals are inactive?",
+ "answer": "SELECT COUNT(*) AS inactive_chemicals FROM Chem_Chemical WHERE IsActive = 0;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "List manufacturers in alphabetical order.",
+ "answer": "SELECT DISTINCT manufacturer FROM Chem_Item ORDER BY manufacturer ASC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_sp_ox TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Identify chemicals with a special NFPA oxidizer rating.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE nfpa_sp_ox = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), storage VARCHAR(150) );",
+ "question": "Find chemicals stored under 'Refrigerated' conditions.",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.storage = 'Refrigerated';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_sp_w TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "List chemicals that react with water according to NFPA standards.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE nfpa_sp_w = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), unit VARCHAR(3) );",
+ "question": "How many items are measured in liters?",
+ "answer": "SELECT COUNT(*) AS liter_items FROM Chem_Item WHERE unit = 'L';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), synonyms NTEXT );",
+ "question": "Find chemicals that have synonyms containing 'acid'.",
+ "answer": "SELECT id, synonyms FROM Chem_Chemical WHERE synonyms LIKE '%acid%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), mutagen BIT DEFAULT 0 NOT NULL, tetratogen BIT DEFAULT 0, chemical_id INT NOT NULL );",
+ "question": "Find chemicals that are both mutagens and teratogens.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE mutagen = 1 AND tetratogen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_type VARCHAR(50) );",
+ "question": "Get a count of items for each container type.",
+ "answer": "SELECT container_type, COUNT(*) AS item_count FROM Chem_Item GROUP BY container_type;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), is_gas TINYINT DEFAULT 0 NULL );",
+ "question": "Calculate the percentage of chemicals that are gases.",
+ "answer": "SELECT (CAST(COUNT(*) AS FLOAT) / (SELECT COUNT(*) FROM Chem_Chemical)) * 100 AS gas_percentage FROM Chem_Chemical WHERE is_gas = 1;"
+ },
+ {
+ "context": "CREATE TABLE Building ( BldgID INT PRIMARY KEY IDENTITY(1,1), OfficialBldgName NVARCHAR(250) ); CREATE TABLE Room_Inventory ( RMID INT PRIMARY KEY IDENTITY(1,1), Roomno NVARCHAR(25), BldgID INT ); CREATE TABLE Lard_RoomAuth ( RoomAuthId INT PRIMARY KEY IDENTITY(1,1), RmId INT NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), inventory_id INT NOT NULL );",
+ "question": "List all rooms in 'Main Building' that store chemicals.",
+ "answer": "SELECT DISTINCT ri.Roomno FROM Chem_Item i JOIN Lard_RoomAuth r ON i.inventory_id = r.RoomAuthId JOIN Room_Inventory ri ON r.RmId = ri.RMID JOIN Building b ON ri.BldgID = b.BldgID WHERE b.OfficialBldgName = 'Main Building';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), flammable TINYINT DEFAULT 0 NOT NULL, compressed_gas BIT, chemical_id INT NOT NULL );",
+ "question": "Identify chemicals that are both flammable and compressed gases.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE flammable = 1 AND compressed_gas = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) );",
+ "question": "List CAS numbers of chemicals where CAS is not null.",
+ "answer": "SELECT cas FROM Chem_Chemical WHERE cas IS NOT NULL;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19) );",
+ "question": "What is the smallest container size among all items?",
+ "answer": "SELECT MIN(container_size) AS min_container_size FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), pesticide BIT DEFAULT 0, fungicide BIT DEFAULT 0, herbicide BIT DEFAULT 0, chemical_id INT NOT NULL );",
+ "question": "Find chemicals that are classified as pesticides, fungicides, or herbicides.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE pesticide = 1 OR fungicide = 1 OR herbicide = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), reviewed_by_id INT ); CREATE TABLE Users ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(100) );",
+ "question": "Get the names of users who reviewed chemicals.",
+ "answer": "SELECT DISTINCT u.name FROM Chem_Chemical c JOIN Users u ON c.reviewed_by_id = u.id;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "Count the number of items per manufacturer, showing only those with more than 10 items.",
+ "answer": "SELECT manufacturer, COUNT(*) AS item_count FROM Chem_Item GROUP BY manufacturer HAVING COUNT(*) > 10;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL ); CREATE TABLE Chem_Substance ( id INT PRIMARY KEY IDENTITY(1,1), chemical_id INT NOT NULL ); CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) );",
+ "question": "Find names of chemicals that are associated with items in 'gas' state.",
+ "answer": "SELECT DISTINCT c.name FROM Chem_Chemical c JOIN Chem_Substance s ON c.id = s.chemical_id JOIN Chem_Item i ON s.item_id = i.id WHERE i.state = 'gas';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), hazardous TINYINT DEFAULT 0 NOT NULL, environmentally_damaging BIT, chemical_id INT NOT NULL );",
+ "question": "Identify chemicals that are hazardous and environmentally damaging.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE hazardous = 1 AND environmentally_damaging = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find chemical names that contain the word 'chloride'.",
+ "answer": "SELECT name FROM Chem_Chemical WHERE name LIKE '%chloride%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), storage VARCHAR(150) );",
+ "question": "How many items are stored in 'Dry Storage'?",
+ "answer": "SELECT COUNT(*) AS dry_storage_items FROM Chem_Item WHERE storage = 'Dry Storage';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), signal_word NVARCHAR(255), chemical_id INT NOT NULL );",
+ "question": "List chemicals with the signal word 'Danger'.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE signal_word = 'Danger';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) );",
+ "question": "Count how many chemicals have a CAS number assigned.",
+ "answer": "SELECT COUNT(*) AS chemicals_with_cas FROM Chem_Chemical WHERE cas IS NOT NULL;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19), quantity INT NOT NULL );",
+ "question": "Calculate the total volume of all items (container size multiplied by quantity).",
+ "answer": "SELECT SUM(container_size * quantity) AS total_volume FROM Chem_Item;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), peroxide_former BIT, chemical_id INT NOT NULL );",
+ "question": "Identify chemicals that are peroxide formers.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE peroxide_former = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), created DATETIME2(6) NOT NULL );",
+ "question": "Find the earliest date a chemical was added to the database.",
+ "answer": "SELECT MIN(created) AS earliest_date FROM Chem_Chemical;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), unit VARCHAR(3) );",
+ "question": "List the units and the number of items for each unit.",
+ "answer": "SELECT unit, COUNT(*) AS item_count FROM Chem_Item GROUP BY unit;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_sp_sa TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Find chemicals with the NFPA special rating 'Simple Asphyxiant'.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE nfpa_sp_sa = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), synonyms NTEXT );",
+ "question": "Count the number of chemicals that have synonyms listed.",
+ "answer": "SELECT COUNT(*) AS chemicals_with_synonyms FROM Chem_Chemical WHERE synonyms IS NOT NULL;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), manufacturer VARCHAR(150) );",
+ "question": "Find manufacturers whose names contain 'Chemical'.",
+ "answer": "SELECT DISTINCT manufacturer FROM Chem_Item WHERE manufacturer LIKE '%Chemical%';"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), flammable TINYINT DEFAULT 0 NOT NULL, nfpa_flammability TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "List chemicals that are flammable but have an NFPA flammability rating less than 2.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE flammable = 1 AND nfpa_flammability < 2;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), updated DATETIME2(6) NULL );",
+ "question": "Find chemicals that have never been updated since creation.",
+ "answer": "SELECT id FROM Chem_Chemical WHERE updated IS NULL;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), state VARCHAR(10) );",
+ "question": "Which state has the least number of items?",
+ "answer": "SELECT TOP 1 state, COUNT(*) AS item_count FROM Chem_Item GROUP BY state ORDER BY item_count ASC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), irritant BIT, chemical_id INT NOT NULL );",
+ "question": "How many chemicals are classified as irritants?",
+ "answer": "SELECT COUNT(*) AS irritant_chemicals FROM Chem_Hazard WHERE irritant = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Retrieve all chemical names in uppercase.",
+ "answer": "SELECT UPPER(name) AS uppercase_name FROM Chem_Chemical;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), container_size DECIMAL(30,19), unit VARCHAR(3) );",
+ "question": "Find items where container size is between 500 and 1000 units.",
+ "answer": "SELECT id FROM Chem_Item WHERE container_size BETWEEN 500 AND 1000;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), carcinogen TINYINT DEFAULT 0 NOT NULL, mutagen BIT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Identify chemicals that are either carcinogens or mutagens.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE carcinogen = 1 OR mutagen = 1;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), cas VARCHAR(20) );",
+ "question": "List chemicals sorted by their CAS numbers.",
+ "answer": "SELECT id, cas FROM Chem_Chemical ORDER BY cas ASC;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Item ( id INT PRIMARY KEY IDENTITY(1,1), IsActive BIT NULL );",
+ "question": "Count the number of active and inactive items.",
+ "answer": "SELECT IsActive, COUNT(*) AS item_count FROM Chem_Item GROUP BY IsActive;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Hazard ( id INT PRIMARY KEY IDENTITY(1,1), nfpa_health TINYINT DEFAULT 0 NOT NULL, nfpa_flammability TINYINT DEFAULT 0 NOT NULL, nfpa_reactivity TINYINT DEFAULT 0 NOT NULL, chemical_id INT NOT NULL );",
+ "question": "Find chemicals where the sum of NFPA ratings exceeds 10.",
+ "answer": "SELECT chemical_id FROM Chem_Hazard WHERE (nfpa_health + nfpa_flammability + nfpa_reactivity) > 10;"
+ },
+ {
+ "context": "CREATE TABLE Chem_Chemical ( id INT PRIMARY KEY IDENTITY(1,1), name NVARCHAR(500) NOT NULL );",
+ "question": "Find the longest chemical name in the database.",
+ "answer": "SELECT TOP 1 name FROM Chem_Chemical ORDER BY LEN(name) DESC;"
+ }
+ ]
